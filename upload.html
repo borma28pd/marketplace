@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Marketplace Makanan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+    }
+    .quantity-btn:active {
+      transform: scale(0.95);
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.4s ease-out forwards;
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+    .cart-badge {
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50">
+  <div id="app" class="h-full w-full overflow-auto"><!-- Customer Info Popup -->
+   <div id="customerPopup" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md animate-slide-up overflow-hidden">
+     <div class="bg-gradient-to-r from-orange-500 to-amber-500 p-6 text-white">
+      <div class="flex items-center gap-3 mb-2">
+       <svg class="w-10 h-10" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+       </svg>
+       <div>
+        <h2 id="popupTitle" class="text-2xl font-bold">Selamat Datang di SOIM SNACK CIMAHI!</h2>
+        <p class="text-orange-100 text-sm">Isi data diri untuk melanjutkan</p>
+       </div>
+      </div>
+     </div>
+     <form id="customerForm" class="p-6 space-y-5">
+      <div><label for="customerName" class="block text-sm font-semibold text-gray-700 mb-2"> <span class="flex items-center gap-2">
+         <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+         </svg> Nama Lengkap </span> </label> <input type="text" id="customerName" required placeholder="Masukkan nama lengkap Anda" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-orange-500 focus:ring-4 focus:ring-orange-100 transition-all outline-none">
+      </div>
+      <div><label for="customerAddress" class="block text-sm font-semibold text-gray-700 mb-2"> <span class="flex items-center gap-2">
+         <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+         </svg> Alamat Pengiriman </span> </label> <textarea id="customerAddress" required rows="3" placeholder="Masukkan alamat lengkap pengiriman" class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-orange-500 focus:ring-4 focus:ring-orange-100 transition-all outline-none resize-none"></textarea>
+      </div>
+      <div><label for="deliveryDate" class="block text-sm font-semibold text-gray-700 mb-2"> <span class="flex items-center gap-2">
+         <svg class="w-4 h-4 text-orange-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+         </svg> Tanggal Rencana Pengiriman </span> </label> <input type="date" id="deliveryDate" required class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-orange-500 focus:ring-4 focus:ring-orange-100 transition-all outline-none">
+      </div><button type="submit" class="w-full bg-gradient-to-r from-orange-500 to-amber-500 text-white py-4 rounded-xl font-semibold text-lg hover:from-orange-600 hover:to-amber-600 transition-all transform hover:scale-[1.02] shadow-lg hover:shadow-xl"> ��� Mulai Belanja </button>
+     </form>
+    </div>
+   </div><!-- Main Content -->
+   <div id="mainContent" class="hidden"><!-- Header -->
+    <header class="bg-white/80 backdrop-blur-md shadow-lg sticky top-0 z-40">
+     <div class="max-w-6xl mx-auto px-4 py-4">
+      <div class="flex items-center justify-between">
+       <div class="flex items-center gap-3">
+        <div class="w-12 h-12 bg-gradient-to-br from-orange-500 to-amber-500 rounded-2xl flex items-center justify-center shadow-lg"><span class="text-2xl">🍽️</span>
+        </div>
+        <div>
+         <h1 id="storeName" class="text-xl font-bold text-gray-800">SOIM SNACK CIMAHI</h1>
+         <p class="text-xs text-gray-500">Camilan Lezat &amp; Berkualitas</p>
+         <p class="text-xs text-orange-600 font-medium">No P-IRT. 2153507010600-29</p>
+        </div>
+       </div><button id="cartBtn" onclick="toggleCart()" class="relative bg-gradient-to-r from-orange-500 to-amber-500 text-white p-3 rounded-2xl shadow-lg hover:shadow-xl transition-all">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg><span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs w-6 h-6 rounded-full flex items-center justify-center font-bold cart-badge hidden">0</span> </button>
+      </div><!-- Customer Info Bar -->
+      <div class="mt-4 bg-gradient-to-r from-orange-50 to-amber-50 rounded-2xl p-4 border border-orange-100">
+       <div class="flex flex-wrap gap-4 text-sm">
+        <div class="flex items-center gap-2"><span class="text-orange-500">����</span> <span class="font-medium text-gray-700" id="displayName">-</span>
+        </div>
+        <div class="flex items-center gap-2"><span class="text-orange-500">📍</span> <span class="text-gray-600" id="displayAddress">-</span>
+        </div>
+        <div class="flex items-center gap-2"><span class="text-orange-500">📅</span> <span class="text-gray-600" id="displayDate">-</span>
+        </div>
+       </div>
+      </div>
+     </div>
+    </header><!-- Products Section -->
+    <main class="max-w-6xl mx-auto px-4 py-8">
+     <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2"><span class="text-3xl">🍴</span> Pilih Produk Favorit Anda</h2>
+     <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"><!-- Products will be rendered here -->
+     </div>
+    </main>
+   </div><!-- Cart Sidebar -->
+   <div id="cartSidebar" class="fixed inset-y-0 right-0 w-full max-w-md bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300">
+    <div class="h-full flex flex-col">
+     <div class="bg-gradient-to-r from-orange-500 to-amber-500 p-6 text-white">
+      <div class="flex items-center justify-between">
+       <h3 class="text-xl font-bold flex items-center gap-2">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg> Keranjang Belanja</h3><button onclick="toggleCart()" class="p-2 hover:bg-white/20 rounded-xl transition-colors">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg></button>
+      </div>
+     </div>
+     <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3">
+      <p class="text-center text-gray-400 py-8">Keranjang masih kosong</p>
+     </div>
+     <div class="border-t bg-gray-50 p-4 space-y-4">
+      <div class="flex justify-between items-center text-lg font-bold"><span>Total:</span> <span id="cartTotal" class="text-orange-600">Rp 0</span>
+      </div><button onclick="confirmOrder()" id="confirmBtn" disabled class="w-full bg-gradient-to-r from-green-500 to-emerald-500 text-white py-4 rounded-xl font-semibold text-lg disabled:opacity-50 disabled:cursor-not-allowed hover:from-green-600 hover:to-emerald-600 transition-all shadow-lg"> ✅ Konfirmasi Pesanan </button>
+     </div>
+    </div>
+   </div><!-- Cart Overlay -->
+   <div id="cartOverlay" onclick="toggleCart()" class="fixed inset-0 bg-black/50 z-40 hidden"></div><!-- Tata Cara Order Modal -->
+   <div id="tutorialModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 hidden p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg animate-slide-up overflow-hidden max-h-[90vh] flex flex-col">
+     <div class="bg-gradient-to-r from-blue-500 to-indigo-500 p-6 text-white flex-shrink-0">
+      <div class="flex items-center gap-3 mb-2">
+       <svg class="w-10 h-10" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+       </svg>
+       <div>
+        <h2 class="text-2xl font-bold">Tata Cara Order</h2>
+        <p class="text-blue-100 text-sm">Panduan lengkap untuk berbelanja</p>
+       </div>
+      </div>
+     </div>
+     <div class="p-6 space-y-4 overflow-y-auto flex-1">
+      <div class="flex gap-4">
+       <div class="flex-shrink-0 w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">
+        1
+       </div>
+       <div>
+        <p class="text-gray-700 leading-relaxed"><span class="font-semibold text-blue-600">Silahkan isi data diri</span> (sudah Anda lakukan tadi) ✅</p>
+       </div>
+      </div>
+      <div class="flex gap-4">
+       <div class="flex-shrink-0 w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">
+        2
+       </div>
+       <div>
+        <p class="text-gray-700 leading-relaxed"><span class="font-semibold text-blue-600">Pilih produk</span> yang ingin Anda beli dengan klik kartu produk</p>
+       </div>
+      </div>
+      <div class="flex gap-4">
+       <div class="flex-shrink-0 w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">
+        3
+       </div>
+       <div>
+        <p class="text-gray-700 leading-relaxed"><span class="font-semibold text-blue-600">Klik tambah (+)</span> dan otomatis produk yang Anda pilih akan muncul di keranjang (pojok kanan atas) 🛒</p>
+       </div>
+      </div>
+      <div class="flex gap-4">
+       <div class="flex-shrink-0 w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">
+        4
+       </div>
+       <div>
+        <p class="text-gray-700 leading-relaxed">Jika sudah selesai memilih, <span class="font-semibold text-blue-600">periksa kembali pesanan Anda</span> di keranjang</p>
+       </div>
+      </div>
+      <div class="flex gap-4">
+       <div class="flex-shrink-0 w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center font-bold">
+        5
+       </div>
+       <div>
+        <p class="text-gray-700 leading-relaxed"><span class="font-semibold text-blue-600">Klik "Konfirmasi Pesanan"</span> nanti akan muncul struk elektronik ����</p>
+       </div>
+      </div>
+      <div class="flex gap-4">
+       <div class="flex-shrink-0 w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center font-bold">
+        6
+       </div>
+       <div>
+        <p class="text-gray-700 leading-relaxed mb-3"><span class="font-semibold text-green-600">Screenshot struk tersebut</span> dan kirim ke WA admin:</p>
+        <div class="bg-green-50 border-2 border-green-200 rounded-xl p-4 flex items-center justify-between gap-3">
+         <div class="flex items-center gap-2 flex-1">
+          <svg class="w-6 h-6 text-green-600" viewbox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+          </svg><a href="tel:087749975593" class="text-green-700 font-bold text-lg hover:text-green-800">087749975593</a>
+         </div><button onclick="copyPhoneNumber()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg> Salin </button>
+        </div>
+        <div id="copyNotification" class="hidden mt-2 text-green-600 text-sm font-medium flex items-center gap-2">
+         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+         </svg> Nomor berhasil disalin!
+        </div>
+       </div>
+      </div>
+     </div>
+     <div class="p-6 pt-0 flex-shrink-0 bg-white border-t"><button onclick="closeTutorial()" class="w-full bg-gradient-to-r from-blue-500 to-indigo-500 text-white py-4 rounded-xl font-semibold text-lg hover:from-blue-600 hover:to-indigo-600 transition-all shadow-lg"> Mengerti, Mulai Belanja! 🛒 </button>
+     </div>
+    </div>
+   </div><!-- Product Detail Modal -->
+   <div id="productModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 hidden p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg animate-slide-up overflow-hidden max-h-[90%] overflow-y-auto">
+     <div id="modalContent"><!-- Product details will be rendered here -->
+     </div>
+    </div>
+   </div><!-- Receipt Modal -->
+   <div id="receiptModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 hidden p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md animate-slide-up overflow-hidden flex flex-col max-h-[90vh]">
+     <div class="bg-gradient-to-r from-green-500 to-emerald-500 p-4 sm:p-6 text-white text-center flex-shrink-0">
+      <div class="w-12 h-12 sm:w-16 sm:h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
+       <svg class="w-8 h-8 sm:w-10 sm:h-10" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+       </svg>
+      </div>
+      <h3 class="text-xl sm:text-2xl font-bold">Struk Pesanan</h3>
+      <p class="text-green-100 text-xs sm:text-sm">Detail pesanan Anda</p>
+     </div>
+     <div id="receiptContent" class="p-4 sm:p-6 overflow-y-auto flex-1"><!-- Receipt will be rendered here -->
+     </div>
+     <div class="p-4 sm:p-6 pt-0 space-y-3 flex-shrink-0 bg-white border-t"><button onclick="sendToWhatsApp()" class="w-full bg-gradient-to-r from-green-500 to-emerald-500 text-white py-4 rounded-xl font-semibold text-lg hover:from-green-600 hover:to-emerald-600 transition-all shadow-lg flex items-center justify-center gap-2">
+       <svg class="w-6 h-6" viewbox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+       </svg> Kirim ke WhatsApp </button> <button onclick="closeReceipt()" class="w-full bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200 transition-all"> Tutup </button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Product Data
+    const products = [
+      {
+        id: 'soim',
+        name: 'SOIM',
+        emoji: '��',
+        image: 'https://lh3.googleusercontent.com/d/1fPeAFX2vq_9A2p6mk5dN0hbIBShSuzrH',
+        description: 'Somay Imut - Somay mini yang lezat dan praktis untuk camilan sehari-hari.',
+        composition: 'Ikan tenggiri pilihan, tepung tapioka, bumbu rempah alami, daun bawang',
+        variants: [
+          { 
+            name: 'Ayam Bawang', 
+            prices: {
+              '200gr': 13000,
+              '250gr': 15000,
+              '500gr': 30000,
+              '1kg': 60000
+            }
+          },
+          { 
+            name: 'Pedas', 
+            prices: {
+              '200gr': 13000,
+              '250gr': 15000,
+              '500gr': 30000,
+              '1kg': 60000
+            }
+          },
+          { 
+            name: 'Keju', 
+            prices: {
+              '200gr': 13000,
+              '250gr': 15000,
+              '500gr': 30000,
+              '1kg': 60000
+            }
+          },
+          { 
+            name: 'Balado', 
+            prices: {
+              '200gr': 13000,
+              '250gr': 15000,
+              '500gr': 30000,
+              '1kg': 60000
+            }
+          },
+          { 
+            name: 'Balado Pedas', 
+            prices: {
+              '200gr': 13000,
+              '250gr': 15000,
+              '500gr': 30000,
+              '1kg': 60000
+            }
+          }
+        ]
+      },
+      {
+        id: 'piscok',
+        name: 'PISCOK',
+        emoji: '🍫',
+        image: 'https://lh3.googleusercontent.com/d/19fpuwb9w0L9NLYNskCNP-cP5Nj_4R2hk',
+        description: 'Pisang Coklat - Pisang goreng dengan lelehan coklat premium yang menggugah selera.',
+        composition: 'Pisang raja pilihan, coklat premium, kulit lumpia renyah, gula halus',
+        variants: [
+          { 
+            name: 'Coklat Original', 
+            prices: {
+              '200gr': 12000,
+              '250gr': 15000,
+              '500gr': 28000,
+              '1kg': 52000
+            }
+          },
+          { 
+            name: 'Coklat Keju', 
+            prices: {
+              '200gr': 15000,
+              '250gr': 18000,
+              '500gr': 34000,
+              '1kg': 65000
+            }
+          }
+        ]
+      },
+      {
+        id: 'keripik-pisang',
+        name: 'KERIPIK PISANG',
+        emoji: '🍌',
+        image: 'https://lh3.googleusercontent.com/d/1ayrHWMZa0OJ1WuN3zqEFI_ktuJfYk81X',
+        description: 'Keripik pisang renyah dengan berbagai varian rasa yang bikin nagih.',
+        composition: 'Pisang kepok pilihan, minyak nabati berkualitas, bumbu rasa premium',
+        variants: [
+          { 
+            name: 'Original', 
+            prices: {
+              '250gr': 19000,
+              '500gr': 37500,
+              '1kg': 75000
+            }
+          },
+          { 
+            name: 'Manis', 
+            prices: {
+              '250gr': 20000,
+              '500gr': 40000,
+              '1kg': 80000
+            }
+          },
+          { 
+            name: 'Tabur Coklat', 
+            prices: {
+              '200gr': 25000
+            }
+          },
+          { 
+            name: 'Tabur Matcha', 
+            prices: {
+              '200gr': 25000
+            }
+          }
+        ]
+      },
+      {
+        id: 'keripik-singkong',
+        name: 'KERIPIK SINGKONG',
+        emoji: '🥔',
+        image: 'https://lh3.googleusercontent.com/d/1HYkG6_ua3HccAJOp4eB9c24XjIpHx_63',
+        description: 'Keripik singkong super renyah dengan rasa gurih yang khas.',
+        composition: 'Singkong pilihan, minyak nabati, garam himalaya, bumbu rempah',
+        variants: [
+          { 
+            name: 'Original', 
+            prices: {
+              '200gr': 18000,
+              '250gr': 22000,
+              '500gr': 40000,
+              '1kg': 75000
+            }
+          },
+          { 
+            name: 'Balado', 
+            prices: {
+              '200gr': 20000,
+              '250gr': 24000,
+              '500gr': 45000,
+              '1kg': 85000
+            }
+          },
+          { 
+            name: 'Balado Pedas', 
+            prices: {
+              '200gr': 20000,
+              '250gr': 24000,
+              '500gr': 45000,
+              '1kg': 85000
+            }
+          },
+          { 
+            name: 'Pedas', 
+            prices: {
+              '200gr': 22000,
+              '250gr': 26000,
+              '500gr': 48000,
+              '1kg': 90000
+            }
+          },
+          { 
+            name: 'Extra Pedas', 
+            prices: {
+              '200gr': 20000,
+              '250gr': 24000,
+              '500gr': 45000,
+              '1kg': 85000
+            }
+          }
+        ]
+      }
+    ];
+
+    // App State
+    let customer = { name: '', address: '', date: '' };
+    let cart = {};
+    let whatsappNumber = '087749975593';
+
+    // Default Config
+    const defaultConfig = {
+      store_name: 'SOIM SNACK CIMAHI',
+      whatsapp_number: '087749975593',
+      primary_color: '#f97316',
+      secondary_color: '#fbbf24',
+      background_color: '#fffbeb',
+      text_color: '#1f2937',
+      accent_color: '#22c55e'
+    };
+
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (config) => {
+          const storeName = config.store_name || defaultConfig.store_name;
+          whatsappNumber = config.whatsapp_number || defaultConfig.whatsapp_number;
+          
+          const storeNameEl = document.getElementById('storeName');
+          const popupTitleEl = document.getElementById('popupTitle');
+          
+          if (storeNameEl) storeNameEl.textContent = storeName;
+          if (popupTitleEl) popupTitleEl.textContent = `Selamat Datang di ${storeName}!`;
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (value) => window.elementSdk.setConfig({ primary_color: value })
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['store_name', config.store_name || defaultConfig.store_name],
+          ['whatsapp_number', config.whatsapp_number || defaultConfig.whatsapp_number]
+        ])
+      });
+    }
+
+    // Wait for DOM to be ready
+    document.addEventListener('DOMContentLoaded', function() {
+      // Set minimum date to today
+      const deliveryDateInput = document.getElementById('deliveryDate');
+      if (deliveryDateInput) {
+        deliveryDateInput.min = new Date().toISOString().split('T')[0];
+      }
+
+      // Customer Form Submit
+      const customerForm = document.getElementById('customerForm');
+      if (customerForm) {
+        customerForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          customer.name = document.getElementById('customerName').value;
+          customer.address = document.getElementById('customerAddress').value;
+          customer.date = document.getElementById('deliveryDate').value;
+          
+          document.getElementById('customerPopup').classList.add('hidden');
+          document.getElementById('mainContent').classList.remove('hidden');
+          
+          document.getElementById('displayName').textContent = customer.name;
+          document.getElementById('displayAddress').textContent = customer.address;
+          document.getElementById('displayDate').textContent = formatDate(customer.date);
+          
+          renderProducts();
+          
+          // Show tutorial modal after login
+          setTimeout(() => {
+            document.getElementById('tutorialModal').classList.remove('hidden');
+          }, 300);
+        });
+      }
+    });
+
+    // Close Tutorial Modal
+    function closeTutorial() {
+      document.getElementById('tutorialModal').classList.add('hidden');
+    }
+
+    // Copy Phone Number
+    function copyPhoneNumber() {
+      const phoneNumber = '087749975593';
+      navigator.clipboard.writeText(phoneNumber).then(() => {
+        const notification = document.getElementById('copyNotification');
+        notification.classList.remove('hidden');
+        setTimeout(() => {
+          notification.classList.add('hidden');
+        }, 3000);
+      }).catch(() => {
+        // Fallback for older browsers
+        const tempInput = document.createElement('input');
+        tempInput.value = phoneNumber;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        
+        const notification = document.getElementById('copyNotification');
+        notification.classList.remove('hidden');
+        setTimeout(() => {
+          notification.classList.add('hidden');
+        }, 3000);
+      });
+    }
+
+    // Format Date
+    function formatDate(dateStr) {
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      return new Date(dateStr).toLocaleDateString('id-ID', options);
+    }
+
+    // Format Currency
+    function formatCurrency(amount) {
+      return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
+    }
+
+    // Render Products
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = products.map((product, index) => {
+        // Get minimum price from all variants and weights
+        const minPrice = Math.min(...product.variants.map(v => Math.min(...Object.values(v.prices))));
+        return `
+          <div class="product-card bg-white rounded-3xl shadow-lg overflow-hidden cursor-pointer transition-all duration-300 animate-slide-up" 
+               style="animation-delay: ${index * 100}ms"
+               onclick="openProductModal('${product.id}')">
+            <div class="h-40 bg-white flex items-center justify-center overflow-hidden">
+              <img src="${product.image}" alt="${product.name}" loading="lazy" class="w-full h-full object-cover" onerror="console.error('Image failed to load:', this.src); this.parentElement.innerHTML='<span class=text-6xl>${product.emoji}</span>';">
+            </div>
+            <div class="p-5">
+              <h3 class="text-xl font-bold text-gray-800 mb-2">${product.name}</h3>
+              <p class="text-gray-500 text-sm mb-3 line-clamp-2">${product.description}</p>
+              <div class="flex items-center justify-between">
+                <span class="text-orange-600 font-semibold">Mulai ${formatCurrency(minPrice)}</span>
+                <span class="bg-orange-100 text-orange-600 px-3 py-1 rounded-full text-xs font-medium">${product.variants.length} varian</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Open Product Modal
+    function openProductModal(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+
+      const modal = document.getElementById('productModal');
+      const content = document.getElementById('modalContent');
+      
+      content.innerHTML = `
+        <div class="h-48 bg-white flex items-center justify-center relative overflow-hidden">
+          <button onclick="closeProductModal()" class="absolute top-4 right-4 bg-white/80 p-2 rounded-full hover:bg-white transition-colors z-10">
+            <svg class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+          <img src="${product.image}" alt="${product.name}" loading="lazy" class="w-full h-full object-cover" onerror="console.error('Image failed to load:', this.src); this.parentElement.innerHTML='<button onclick=closeProductModal() class=absolute top-4 right-4 bg-white/80 p-2 rounded-full hover:bg-white transition-colors z-10><svg class=w-6 h-6 text-gray-600 fill=none stroke=currentColor viewBox=0 0 24 24><path stroke-linecap=round stroke-linejoin=round stroke-width=2 d=M6 18L18 6M6 6l12 12 /></svg></button><span class=text-7xl>${product.emoji}</span>';">
+        </div>
+        <div class="p-6">
+          <h3 class="text-2xl font-bold text-gray-800 mb-2">${product.name}</h3>
+          <p class="text-gray-600 mb-4">${product.description}</p>
+          
+          <div class="bg-amber-50 rounded-2xl p-4 mb-6">
+            <h4 class="font-semibold text-gray-800 mb-2 flex items-center gap-2">
+              <span>���</span> Komposisi
+            </h4>
+            <p class="text-gray-600 text-sm">${product.composition}</p>
+          </div>
+          
+          <h4 class="font-semibold text-gray-800 mb-3">Pilih Varian, Gramasi & Jumlah:</h4>
+          <div class="space-y-4">
+            ${product.variants.map(variant => {
+              const weights = Object.keys(variant.prices);
+              const defaultWeight = weights[0];
+              const cartKey = `${product.id}-${variant.name}-${defaultWeight}`;
+              const quantity = cart[cartKey]?.quantity || 0;
+              return `
+                <div class="bg-gray-50 rounded-xl p-4">
+                  <p class="font-semibold text-gray-800 mb-3">${variant.name}</p>
+                  
+                  <!-- Weight Selector -->
+                  <div class="grid grid-cols-2 gap-2 mb-3">
+                    ${weights.map(weight => `
+                      <button 
+                        onclick="selectWeight('${product.id}', '${variant.name}', '${weight}')"
+                        id="weight-${product.id}-${variant.name}-${weight}"
+                        class="weight-option py-2 px-3 rounded-lg text-sm font-medium transition-all ${weight === defaultWeight ? 'bg-orange-500 text-white' : 'bg-white text-gray-700 hover:bg-orange-100'}">
+                        ${weight} - ${formatCurrency(variant.prices[weight])}
+                      </button>
+                    `).join('')}
+                  </div>
+                  
+                  <!-- Quantity Controls -->
+                  <div class="flex items-center justify-between">
+                    <span id="price-${product.id}-${variant.name}" class="text-orange-600 font-semibold">${formatCurrency(variant.prices[defaultWeight])}</span>
+                    <div class="flex items-center gap-3">
+                      <button onclick="updateQuantity('${product.id}', '${variant.name}', '${defaultWeight}', -1)" 
+                              id="minus-${product.id}-${variant.name}"
+                              class="quantity-btn w-10 h-10 bg-orange-100 text-orange-600 rounded-xl font-bold text-xl hover:bg-orange-200 transition-colors flex items-center justify-center">
+                        −
+                      </button>
+                      <span id="qty-${product.id}-${variant.name}" class="w-8 text-center font-bold text-gray-800">${quantity}</span>
+                      <button onclick="updateQuantity('${product.id}', '${variant.name}', '${defaultWeight}', 1)" 
+                              id="plus-${product.id}-${variant.name}"
+                              class="quantity-btn w-10 h-10 bg-orange-500 text-white rounded-xl font-bold text-xl hover:bg-orange-600 transition-colors flex items-center justify-center">
+                        +
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          
+          <button onclick="closeProductModal()" class="w-full mt-6 bg-gradient-to-r from-orange-500 to-amber-500 text-white py-4 rounded-xl font-semibold hover:from-orange-600 hover:to-amber-600 transition-all">
+            Selesai
+          </button>
+        </div>
+      `;
+      
+      modal.classList.remove('hidden');
+    }
+
+    // Close Product Modal
+    function closeProductModal() {
+      document.getElementById('productModal').classList.add('hidden');
+    }
+
+    // Select Weight
+    let selectedWeights = {}; // Track selected weight for each variant
+
+    function selectWeight(productId, variantName, weight) {
+      const product = products.find(p => p.id === productId);
+      const variant = product.variants.find(v => v.name === variantName);
+      const weights = Object.keys(variant.prices);
+      
+      // Update selected weight tracking
+      const variantKey = `${productId}-${variantName}`;
+      const oldWeight = selectedWeights[variantKey] || weights[0];
+      selectedWeights[variantKey] = weight;
+      
+      // Update button styles
+      weights.forEach(w => {
+        const btn = document.getElementById(`weight-${productId}-${variantName}-${w}`);
+        if (w === weight) {
+          btn.className = 'weight-option py-2 px-3 rounded-lg text-sm font-medium transition-all bg-orange-500 text-white';
+        } else {
+          btn.className = 'weight-option py-2 px-3 rounded-lg text-sm font-medium transition-all bg-white text-gray-700 hover:bg-orange-100';
+        }
+      });
+      
+      // Update price display
+      const priceElement = document.getElementById(`price-${productId}-${variantName}`);
+      priceElement.textContent = formatCurrency(variant.prices[weight]);
+      
+      // Update quantity buttons to use new weight
+      const minusBtn = document.getElementById(`minus-${productId}-${variantName}`);
+      const plusBtn = document.getElementById(`plus-${productId}-${variantName}`);
+      
+      minusBtn.setAttribute('onclick', `updateQuantity('${productId}', '${variantName}', '${weight}', -1)`);
+      plusBtn.setAttribute('onclick', `updateQuantity('${productId}', '${variantName}', '${weight}', 1)`);
+      
+      // Transfer quantity from old weight to new weight if any
+      const oldCartKey = `${productId}-${variantName}-${oldWeight}`;
+      const newCartKey = `${productId}-${variantName}-${weight}`;
+      
+      if (cart[oldCartKey] && oldWeight !== weight) {
+        // Move quantity to new weight
+        cart[newCartKey] = {
+          productName: product.name,
+          variantName: variantName,
+          weight: weight,
+          price: variant.prices[weight],
+          quantity: cart[oldCartKey].quantity
+        };
+        delete cart[oldCartKey];
+      }
+      
+      // Update quantity display
+      const qtyElement = document.getElementById(`qty-${productId}-${variantName}`);
+      qtyElement.textContent = cart[newCartKey]?.quantity || 0;
+      
+      updateCartBadge();
+    }
+
+    // Update Quantity
+    function updateQuantity(productId, variantName, weight, delta) {
+      const cartKey = `${productId}-${variantName}-${weight}`;
+      const product = products.find(p => p.id === productId);
+      const variant = product.variants.find(v => v.name === variantName);
+      
+      if (!cart[cartKey]) {
+        cart[cartKey] = {
+          productName: product.name,
+          variantName: variantName,
+          weight: weight,
+          price: variant.prices[weight],
+          quantity: 0
+        };
+      }
+      
+      cart[cartKey].quantity = Math.max(0, cart[cartKey].quantity + delta);
+      
+      if (cart[cartKey].quantity === 0) {
+        delete cart[cartKey];
+      }
+      
+      // Update display in modal
+      const qtyElement = document.getElementById(`qty-${productId}-${variantName}`);
+      if (qtyElement) {
+        qtyElement.textContent = cart[cartKey]?.quantity || 0;
+      }
+      
+      updateCartBadge();
+    }
+
+    // Update Cart Badge
+    function updateCartBadge() {
+      const totalItems = Object.values(cart).reduce((sum, item) => sum + item.quantity, 0);
+      const badge = document.getElementById('cartCount');
+      
+      if (totalItems > 0) {
+        badge.textContent = totalItems;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      
+      document.getElementById('confirmBtn').disabled = totalItems === 0;
+    }
+
+    // Toggle Cart
+    function toggleCart() {
+      const sidebar = document.getElementById('cartSidebar');
+      const overlay = document.getElementById('cartOverlay');
+      
+      sidebar.classList.toggle('translate-x-full');
+      overlay.classList.toggle('hidden');
+      
+      renderCartItems();
+    }
+
+    // Render Cart Items
+    function renderCartItems() {
+      const container = document.getElementById('cartItems');
+      const cartEntries = Object.entries(cart);
+      
+      if (cartEntries.length === 0) {
+        container.innerHTML = '<p class="text-center text-gray-400 py-8">Keranjang masih kosong</p>';
+        document.getElementById('cartTotal').textContent = formatCurrency(0);
+        return;
+      }
+      
+      let total = 0;
+      container.innerHTML = cartEntries.map(([key, item]) => {
+        const subtotal = item.price * item.quantity;
+        total += subtotal;
+        return `
+          <div class="bg-gray-50 rounded-xl p-4">
+            <div class="flex justify-between items-start mb-2">
+              <div>
+                <p class="font-semibold text-gray-800">${item.productName}</p>
+                <p class="text-sm text-gray-500">${item.variantName} - ${item.weight}</p>
+              </div>
+              <button onclick="removeFromCart('${key}')" class="text-red-500 hover:text-red-600 p-1">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+            <div class="flex justify-between items-center text-sm">
+              <span class="text-gray-600">${item.quantity} x ${formatCurrency(item.price)}</span>
+              <span class="font-semibold text-orange-600">${formatCurrency(subtotal)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      
+      document.getElementById('cartTotal').textContent = formatCurrency(total);
+    }
+
+    // Remove from Cart
+    function removeFromCart(key) {
+      delete cart[key];
+      updateCartBadge();
+      renderCartItems();
+    }
+
+    // Confirm Order
+    function confirmOrder() {
+      const receiptModal = document.getElementById('receiptModal');
+      const receiptContent = document.getElementById('receiptContent');
+      
+      let total = 0;
+      const items = Object.values(cart).map(item => {
+        const subtotal = item.price * item.quantity;
+        total += subtotal;
+        return item;
+      });
+      
+      receiptContent.innerHTML = `
+        <div class="border-b pb-4 mb-4">
+          <div class="flex justify-between text-sm mb-1">
+            <span class="text-gray-500">Nama:</span>
+            <span class="font-medium">${customer.name}</span>
+          </div>
+          <div class="flex justify-between text-sm mb-1">
+            <span class="text-gray-500">Alamat:</span>
+            <span class="font-medium text-right max-w-[200px]">${customer.address}</span>
+          </div>
+          <div class="flex justify-between text-sm">
+            <span class="text-gray-500">Tgl Kirim:</span>
+            <span class="font-medium">${formatDate(customer.date)}</span>
+          </div>
+        </div>
+        
+        <div class="space-y-3 mb-4">
+          ${items.map(item => `
+            <div class="flex justify-between text-sm">
+              <div>
+                <p class="font-medium">${item.productName} - ${item.variantName}</p>
+                <p class="text-gray-500">${item.weight} - ${item.quantity} x ${formatCurrency(item.price)}</p>
+              </div>
+              <span class="font-medium">${formatCurrency(item.price * item.quantity)}</span>
+            </div>
+          `).join('')}
+        </div>
+        
+        <div class="border-t pt-4">
+          <div class="flex justify-between text-lg font-bold mb-4">
+            <span>Total</span>
+            <span class="text-green-600">${formatCurrency(total)}</span>
+          </div>
+          <div class="bg-gradient-to-r from-orange-50 to-amber-50 rounded-xl p-4 text-center border border-orange-100">
+            <p class="text-sm text-gray-700 leading-relaxed">
+              Terimakasih sudah mendukung pelaku UMKM dengan cara berbelanja di <span class="font-semibold text-orange-600">SOIM SNACK CIMAHI</span> semoga hari mu menyenangkan 😊
+            </p>
+          </div>
+        </div>
+      `;
+      
+      toggleCart();
+      receiptModal.classList.remove('hidden');
+    }
+
+    // Close Receipt
+    function closeReceipt() {
+      document.getElementById('receiptModal').classList.add('hidden');
+    }
+
+    // Send to WhatsApp
+    function sendToWhatsApp() {
+      let total = 0;
+      const items = Object.values(cart);
+      
+      let message = `🛒 *PESANAN BARU*\n\n`;
+      message += `👤 *Nama:* ${customer.name}\n`;
+      message += `📍 *Alamat:* ${customer.address}\n`;
+      message += `📅 *Tanggal Kirim:* ${formatDate(customer.date)}\n\n`;
+      message += `📦 *Detail Pesanan:*\n`;
+      message += `���━━━━━━━━━━━━━━\n`;
+      
+      items.forEach(item => {
+        const subtotal = item.price * item.quantity;
+        total += subtotal;
+        message += `• ${item.productName} - ${item.variantName}\n`;
+        message += `  ${item.weight} - ${item.quantity} x ${formatCurrency(item.price)} = ${formatCurrency(subtotal)}\n`;
+      });
+      
+      message += `━━━━━━━━━━━━━━━\n`;
+      message += `💰 *TOTAL: ${formatCurrency(total)}*\n\n`;
+      message += `Terima kasih! 🙏`;
+      
+      const waUrl = `https://api.whatsapp.com/send/?phone=6287749975593&text=${encodeURIComponent(message)}&type=phone_number&app_absent=0`;
+      
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c6104cb151b145b',t:'MTc2OTc3NjYyNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
